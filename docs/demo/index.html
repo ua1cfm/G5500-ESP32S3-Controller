@@ -1,0 +1,328 @@
+
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G5500 Controller v1.6.27 - UA1CFM</title>
+<style>
+:root{--bg:#081018;--p:#111d28;--p2:#162635;--t:#f4f7fa;--m:#96a9b7;--a:#24d18d;--s:#e74c3c;--b:#2b4557}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#081018,#0b1721);color:var(--t);font-family:Arial,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px;padding:8px;background:#0b1720;border:1px solid #294153;border-radius:12px;position:sticky;top:0;z-index:20}
+.nav a{display:inline-block;padding:9px 12px;border-radius:9px;background:#173044;color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.nav a.active{background:#167a5c}.nav a:hover{background:#235b78}
+.card{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:16px;margin-top:14px}
+.big{font-size:54px;font-weight:700}.targetbig{font-size:34px;font-weight:700;color:var(--a)}.sep{font-size:30px;color:var(--m);font-weight:400}.unit{font-size:25px;color:var(--m)}.label{color:var(--m);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.bar{height:16px;border-radius:8px;background:#071018;overflow:hidden;margin-top:12px}.fill{height:100%;background:linear-gradient(90deg,#24d18d,#33b8ff)}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.btn{border:0;border-radius:14px;min-height:62px;background:#235b78;color:white;font-size:19px;font-weight:700;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}.btn *{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.movebtn{cursor:pointer}
+.stop{background:var(--s);font-size:23px;min-height:78px}.good{background:#167a5c}.warn{background:#81541d}.blank{visibility:hidden}
+.row{display:flex;gap:10px;flex-wrap:wrap}.field{flex:1;min-width:160px}input{width:100%;padding:12px;border-radius:10px;border:1px solid #355063;background:#07121a;color:white;font-size:16px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv div{background:#0b1720;padding:9px;border-radius:9px}
+.status{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;background:#0a151e;border:1px solid #294153;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#697f8e}.dot.on{background:var(--a);box-shadow:0 0 10px #24d18d}
+.rbtn{min-height:38px;font-size:13px;padding:7px 10px}.rbtn.active{outline:2px solid #24d18d}canvas{width:100%;height:260px;background:#071018;border-radius:10px;margin-top:10px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.callive{font-size:34px;font-weight:700;white-space:nowrap}.callive span:last-child{font-size:18px;color:var(--m)}
+.cal-toggle{width:100%;min-height:52px;background:#162635;border:1px solid #355063;border-radius:12px;color:var(--t);font-size:18px;font-weight:700;text-align:left;padding:0 14px;cursor:pointer}
+.cal-toggle .arrow{float:right;transition:transform .18s ease}
+.cal-toggle.open .arrow{transform:rotate(180deg)}
+.cal-body{display:none;padding-top:10px}
+.cal-body.open{display:block}
+.btn.done{background:#1f7a46;border-color:#35b56e;color:#fff;box-shadow:0 0 10px rgba(36,209,141,.25)}
+.calreset{background:#9b2c2c;min-height:46px;font-size:15px;padding:8px 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.seg .btn{min-height:42px;font-size:14px;border-radius:10px}.minirow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.minirow .btn{min-height:42px;font-size:13px;border-radius:10px;padding:6px}.calbox{background:#0b1720;border:1px solid #294153;border-radius:12px;padding:10px;margin-top:8px}.calbox h3{margin:0 0 8px;font-size:15px}.calvalues{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px}.calvalues div{background:#071018;border-radius:8px;padding:7px}.hide{display:none!important}.rangebadge{display:inline-block;padding:4px 8px;border-radius:999px;background:#173044;color:#fff;font-size:12px;font-weight:700}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.big{font-size:46px}.targetbig{font-size:30px}.sep{font-size:26px}}
+</style><script>
+(() => {
+const j={"az": 350.0, "el": 38.2, "targetAz": 10, "targetEl": 42, "targetValid": true, "targetAgeMs": 1000, "calibrated": true, "selectedCalOk": true, "azMode": 36, "krSouthStop": true, "azMechanical": -10, "azTravel": 170, "targetAzMechanical": 10, "azReady": true, "azLinear": true, "azLinear36": true, "azLinear45": true, "elLinear": true, "azMulti": true, "azMulti36": true, "azMulti45": true, "elMulti": true, "calMode": "2", "az2p0": 204, "az2pf": 2870, "el2p0": 165, "el2pf": 2810, "motion": "RIGHT", "azp0": 204, "azp90": 870, "azp180": 1535, "azp270": 2200, "azp360": 2870, "azp450": -1, "elp0": 165, "elp45": 823, "elp90": 1487, "elp135": 2148, "elp180": 2810, "ip": "192.168.1.100", "wifiMode": "AP + STA", "ssid": "DEMO-WIFI", "rssi": -54, "signal": "Excellent", "btConnected": true}, rs=[-52, -54, -55, -53, -50, -52, -53, -51, -49, -51, -52, -50, -48, -51, -52, -49, -48, -51, -52, -50, -49, -52, -53, -51, -51, -54, -54, -52, -53, -56, -56, -54, -54, -58, -57, -55, -56, -59, -58, -56, -57, -60, -59, -56, -57, -60, -58, -56, -57, -59, -57, -54, -56, -58, -55, -53, -54, -56, -53, -51, -53, -54, -51, -49, -52, -53, -50, -48, -51, -52, -49, -48, -51, -52, -49, -49, -52, -53, -50, -50, -53, -54, -51, -52, -55, -55, -53, -54, -57, -57, -55, -56, -60, -60, -59, -61, -66, -66, -65, -68, -72, -70, -67, -68, -69, -65, -61, -61, -61, -58, -55, -56, -57, -54, -52, -54, -55, -52, -50, -52];
+try{const demo=JSON.parse(sessionStorage.getItem('g5500demo')||'null'); if(demo) Object.assign(j,demo);}catch(e){}
+function result(v){return Promise.resolve(new Response(typeof v==='string'?v:JSON.stringify(v),{status:200,headers:{'Content-Type':typeof v==='string'?'text/plain':'application/json'}}));}
+let n=0;
+window.fetch = async (url, options) => {
+ let u=new URL(String(url),'http://demo.invalid'), p=u.pathname, q=u.searchParams;
+ if(p==='/api/status') return result(j);
+ if(p==='/api/rssi') return result({values:rs,min:Math.min(...rs),max:Math.max(...rs),avg:Math.round(rs.reduce((a,b)=>a+b)/rs.length),count:rs.length});
+ if(p==='/api/adcdiag'){const x=150+(n++%75)*50, y=180+((n+20)%72)*50;return result({azRaw:x,azMv:Math.round(x*3100/4095+65*Math.sin(x/1100)),elRaw:y,elMv:Math.round(y*3100/4095-55*Math.sin(y/1000))});}
+ if(p==='/api/resetreason')return result({reason:'POWERON',code:1});
+ if(p==='/api/resethistory')return result({entries:[{epoch:1798189200,reason:'POWERON',code:1},{epoch:0,reason:'POWERON',code:1}]});
+ if(p==='/api/diaglog')return result('[DEMO] G5500 Controller v1.6.27 / UA1CFM\n[DEMO] GS-232: C2\n[DEMO] Hamlib: p\n[DEMO] STOP');
+ if(p==='/api/rotator'){j.krSouthStop=q.get('m')==='kr';j.azMode=j.krSouthStop?36:45;j.az=j.krSouthStop?350:407.5;j.azTravel=j.krSouthStop?170:407.5;}
+ if(p==='/api/calmode'){j.calMode=q.get('m')||'2';}
+ if(p==='/api/azmode'&&!j.krSouthStop){j.azMode=Number(q.get('m'))||45;}
+ if(p==='/api/target'){j.targetAz=Number(q.get('az'));j.targetEl=Number(q.get('el'));j.targetValid=true;j.motion='RIGHT';}
+ if(p==='/api/move'){j.motion=({S:'STOP',A:'STOP',E:'STOP',R:'RIGHT',L:'LEFT',U:'UP',D:'DOWN'})[q.get('d')]||'STOP';}
+ try{sessionStorage.setItem('g5500demo',JSON.stringify(j))}catch(e){}
+ return result('OK');
+};
+})();
+</script></head><body><div style="background:#81541d;color:white;text-align:center;padding:9px;font: bold 14px Arial">DEMO · демонстрационные данные · не подключено к контроллеру</div><div class="wrap">
+<div style="font-size:13px;color:#96a9b7;margin:2px 0 6px">G5500 Controller v1.6.27 &copy; UA1CFM</div>
+<h1 id="rotTitle">YAESU G-5500 / ESP32-S3</h1>
+<nav class="nav">
+<a class="active" href="index.html">УПРАВЛЕНИЕ</a>
+<a href="adc.html">ADC TEST</a>
+<a href="resetdiag.html">RESET DIAG</a>
+<a href="diaglog.html">DIAG CONSOLE</a>
+</nav>
+<div class="grid">
+<div class="card"><div class="label">Азимут — текущее / задание</div><div><span id="az" class="big">--.-</span><span class="sep"> / </span><span id="azt" class="targetbig">---</span><span class="unit">°</span></div><div class="bar"><div id="azbar" class="fill"></div></div><div><span id="azminlabel">0°</span> <span id="azmaxlabel" style="float:right">450°</span></div><div id="krmechanical" class="hide" style="margin-top:5px;color:#96a9b7"></div></div>
+<div class="card"><div class="label">Элевация — текущее / задание</div><div><span id="el" class="big">--.-</span><span class="sep"> / </span><span id="elt" class="targetbig">---</span><span class="unit">°</span></div><div class="bar"><div id="elbar" class="fill"></div></div><div>0° <span style="float:right">180°</span></div></div>
+</div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+<div><div class="label">Движение</div><div id="motion" style="font-size:23px;font-weight:700">STOP</div></div>
+<div><span class="status"><span id="caldot" class="dot"></span><span id="caltxt">Calibration</span></span></div></div>
+<div class="controls" style="margin-top:14px">
+<button class="btn blank">-</button><button class="btn movebtn" data-dir="U"><span>▲ UP</span></button><button class="btn blank">-</button>
+<button class="btn movebtn" data-dir="L"><span>◀ LEFT</span></button><button class="btn stop" onclick="st()">STOP</button><button class="btn movebtn" data-dir="R"><span>RIGHT ▶</span></button>
+<button class="btn blank">-</button><button class="btn movebtn" data-dir="D"><span>▼ DOWN</span></button><button class="btn blank">-</button>
+</div></div>
+<div class="card"><div class="label">Цель</div><div class="row" style="margin-top:10px">
+<div class="field"><label id="tazlbl">AZ 0..450°</label><input id="taz" type="number" step="0.1" min="0" max="450"></div>
+<div class="field"><label>EL 0..180°</label><input id="tel" type="number" step="0.1" min="0" max="180"></div>
+<button class="btn good" onclick="go()">GO</button></div></div>
+<div class="card">
+<button id="caltoggle" class="cal-toggle" onclick="toggleCalMenu()">Калибровка <span class="arrow">▼</span></button>
+<div id="calbody" class="cal-body">
+<div class="label">АЛГОРИТМ</div>
+<div class="seg">
+<button id="mode2" class="btn" onclick="setCalMode('2')">GS-232 2-POINT</button>
+<button id="modem" class="btn" onclick="setCalMode('multi')">MULTI-POINT</button>
+</div>
+<div class="label">ТИП ПОВОРОТНОГО УСТРОЙСТВА</div>
+<div class="seg">
+<button id="rotYaesu" class="btn" onclick="setRotator('yaesu')">G-5500 / север</button>
+<button id="rotKr" class="btn" onclick="setRotator('kr')">KR-5400A / юг</button>
+</div>
+<div id="krhelp" class="hide muted" style="font-size:13px;margin:8px 0">KR-5400A: шкала −180…+180°, север 0°. Калибровка от левого южного упора до правого через запад, север, восток. До завершения калибровки AZ двигайте антенну штатным пультом; команды контроллера AZ заблокированы.</div>
+<div class="label">ДИАПАЗОН АЗИМУТА</div>
+<div class="seg" id="northRange">
+<button id="azm36" class="btn" onclick="setAzMode(36)">P36 · 360°</button>
+<button id="azm45" class="btn" onclick="setAzMode(45)">P45 · 450°</button>
+</div>
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:6px 0 10px">
+<span>Активно: <b id="calmode">-</b></span><span id="azrange" class="rangebadge">P--</span>
+</div>
+
+<div id="panel2" class="calbox">
+<h3>GS-232 2-POINT</h3>
+<div id="cal2help" class="muted" style="font-size:12px;margin-bottom:8px">AZ: O = 0°, F = конец выбранного диапазона. EL: O2 = 0°, F2 = 180°.</div>
+<div class="minirow">
+<button id="b2_azo" class="btn warn" onclick="cal2('o')">O · AZ 0°</button>
+<button id="b2_azf" class="btn warn" onclick="cal2('f')">F · AZ FULL</button>
+<button class="btn calreset" onclick="resetCal('az','2')">RESET AZ</button>
+<button id="b2_elo" class="btn warn" onclick="cal2('o2')">O2 · EL 0°</button>
+<button id="b2_elf" class="btn warn" onclick="cal2('f2')">F2 · EL 180°</button>
+<button class="btn calreset" onclick="resetCal('el','2')">RESET EL</button>
+</div>
+<div class="calvalues" style="margin-top:8px">
+<div><span id="az2lab0">AZ 0</span><br><b id="az2p0">-</b> mV</div>
+<div><span id="az2labf">AZ FULL</span><br><b id="az2pf">-</b> mV</div>
+<div>EL 0 / 180<br><b id="el2p0">-</b> / <b id="el2pf">-</b> mV</div>
+</div>
+</div>
+
+<div id="panelm" class="calbox hide">
+<div class="calhead" style="margin-top:0"><h3 style="margin:0">MULTI-POINT AZ</h3><div class="callive"><span id="calaz">--.-</span><span>°</span></div></div>
+<div class="minirow" style="margin-top:8px">
+<button id="b_az0" class="btn warn" onclick="cal('az0')">0°</button>
+<button id="b_az90" class="btn warn" onclick="cal('az90')">90°</button>
+<button id="b_az180" class="btn warn" onclick="cal('az180')">180°</button>
+<button id="b_az270" class="btn warn" onclick="cal('az270')">270°</button>
+<button id="b_az360" class="btn warn" onclick="cal('az360')">360°</button>
+<button id="b_az450" class="btn warn" onclick="cal('az450')">450°</button>
+</div>
+<div class="calvalues" style="margin-top:8px">
+<div><span id="azlab0">0°</span> <b id="azp0">-</b></div><div><span id="azlab90">90°</span> <b id="azp90">-</b></div><div><span id="azlab180">180°</span> <b id="azp180">-</b></div>
+<div><span id="azlab270">270°</span> <b id="azp270">-</b></div><div><span id="azlab360">360°</span> <b id="azp360">-</b></div><div id="azv450">450° <b id="azp450">-</b></div>
+</div>
+<button class="btn calreset" style="width:100%;margin-top:8px" onclick="resetCal('az','multi')">RESET AZ <span id="resetazrange">P--</span></button>
+
+<div class="calhead" style="margin-top:12px"><h3 style="margin:0">MULTI-POINT EL · общая</h3><div class="callive"><span id="calel">--.-</span><span>°</span></div></div>
+<div class="minirow" style="margin-top:8px">
+<button id="b_el0" class="btn warn" onclick="cal('el0')">0°</button>
+<button id="b_el45" class="btn warn" onclick="cal('el45')">45°</button>
+<button id="b_el90" class="btn warn" onclick="cal('el90')">90°</button>
+<button id="b_el135" class="btn warn" onclick="cal('el135')">135°</button>
+<button id="b_el180" class="btn warn" onclick="cal('el180')">180°</button>
+<button class="btn calreset" onclick="resetCal('el','multi')">RESET EL</button>
+</div>
+<div class="calvalues" style="margin-top:8px">
+<div>0° <b id="elp0">-</b></div><div>45° <b id="elp45">-</b></div><div>90° <b id="elp90">-</b></div>
+<div>135° <b id="elp135">-</b></div><div>180° <b id="elp180">-</b></div>
+</div>
+</div>
+</div></div>
+<div class="card"><div class="label">История RSSI домашнего Wi-Fi</div>
+<div class="row" style="margin-top:10px"><button class="btn rbtn active" data-r="hour">1 HOUR</button><button class="btn rbtn" data-r="day">1 DAY</button><button class="btn rbtn" data-r="week">1 WEEK</button><button class="btn rbtn" data-r="month">1 MONTH</button><button class="btn rbtn" data-r="year">1 YEAR</button></div>
+<canvas id="rchart" width="900" height="260"></canvas>
+<div class="kv" style="margin-top:10px"><div>MIN: <b id="rmin">-</b></div><div>MAX: <b id="rmax">-</b></div><div>AVG: <b id="ravg">-</b></div><div>Points: <b id="rcount">0</b></div></div></div>
+<div class="card"><div class="label">Подключение</div><div class="kv" style="margin-top:10px">
+<div>Home IP: <b id="ip">-</b></div><div>AP IP: <b>192.168.4.1</b></div><div>TCP rotctld: <b>4533</b></div><div>Mode: <b id="mode">-</b></div><div>Home Wi-Fi RSSI: <b id="rssi">-</b></div><div>Signal: <b id="sig">-</b></div><div>HC-05 Bluetooth: <b id="btstate">-</b></div><div>HC-05 UART: <b>9600 baud</b></div></div>
+<div class="field" style="margin-top:10px"><label>Wi‑Fi SSID</label><input id="ssid"></div>
+<div class="field" style="margin-top:8px"><label>Wi‑Fi password</label><input id="pass" type="password"></div>
+<button class="btn good" style="margin-top:10px" onclick="wifi()">Save Wi‑Fi + reboot</button>
+<div class="field" style="margin-top:14px"><label>Access Point password (8..63 chars; empty = open AP)</label><input id="appass" type="password" minlength="8" maxlength="63" placeholder="leave empty for open AP"></div>
+<button class="btn good" style="margin-top:10px" onclick="saveAp()">Save AP password + reboot</button></div>
+</div>
+<script>
+async function q(u){try{return await (await fetch(u,{cache:'no-store'})).text()}catch(e){return''}}
+async function mv(d){await q('/api/move?d='+d)}
+async function st(){await q('/api/move?d=S')}
+async function stopAxis(d){
+  if(d==='L'||d==='R') await q('/api/move?d=A');
+  else if(d==='U'||d==='D') await q('/api/move?d=E');
+}
+async function go(){
+  let a=taz.value,e=tel.value;
+  if(a===''||e==='')return;
+  try{const r=await fetch('/api/target?az='+encodeURIComponent(a)+'&el='+encodeURIComponent(e),{cache:'no-store'});
+    if(!r.ok) alert(await r.text());
+  }catch(e){alert('Ошибка связи с контроллером')}
+}
+function toggleCalMenu(){
+  const body=document.getElementById('calbody');
+  const btn=document.getElementById('caltoggle');
+  const open=!body.classList.contains('open');
+  body.classList.toggle('open',open);
+  btn.classList.toggle('open',open);
+}
+async function cal(p){await q('/api/cal?p='+p);setTimeout(upd,150)}
+async function cal2(p){await q('/api/cal2?p='+p);setTimeout(upd,150)}
+async function setCalMode(m){await q('/api/calmode?m='+m);setTimeout(upd,150)}
+async function setAzMode(m){await q('/api/azmode?m='+m);setTimeout(upd,150)}
+async function setRotator(m){
+  if((m==='kr')===window._kr) return;
+  if(!confirm('Сменить тип поворотного устройства? Азимут остановится. Проверьте калибровку перед движением.'))return;
+  try{
+    const r=await fetch('/api/rotator?m='+m,{cache:'no-store'});
+    if(!r.ok) throw Error(await r.text());
+    await upd();
+  }catch(e){alert('Не удалось изменить тип: '+e.message)}
+}
+async function resetCal(axis,cm){
+  const name=axis==='az'?'АЗИМУТА':'ЭЛЕВАЦИИ';
+  const mn=cm==='2'?'GS-232 2-POINT':'MULTI-POINT';
+  const rr=axis==='az'?' '+(window._kr?'KR-5400A':(window._azMode===36?'P36':'P45')):'';
+  if(!confirm('Сбросить '+mn+' калибровку '+name+rr+'?')) return;
+  await q('/api/calreset?axis='+axis+'&mode='+cm);
+  setTimeout(upd,150);
+}
+function markCalBtn(id, ok){
+  const b=document.getElementById(id);
+  if(!b) return;
+  b.classList.toggle('done', !!ok);
+  b.classList.toggle('warn', !ok);
+}
+async function wifi(){if(!ssid.value)return;if(confirm('Сохранить Wi‑Fi и перезагрузить контроллер?'))await q('/api/wifi?ssid='+encodeURIComponent(ssid.value)+'&pass='+encodeURIComponent(pass.value))}
+async function saveAp(){
+  const p=appass.value;
+  if(p.length>0 && p.length<8){alert('Пароль AP должен быть минимум 8 символов или пустым для открытой точки доступа.');return;}
+  if(confirm(p.length?'Сохранить пароль точки доступа и перезагрузить контроллер?':'Сделать точку доступа открытой и перезагрузить контроллер?'))
+    await q('/api/ap?pass='+encodeURIComponent(p));
+}
+function pct(v,m){v=Math.max(0,Math.min(m,v));return(v/m*100).toFixed(1)+'%'}
+async function upd(){try{let j=await (await fetch('/api/status',{cache:'no-store'})).json();
+az.textContent=Number(j.az).toFixed(1);el.textContent=Number(j.el).toFixed(1);
+azt.textContent=j.targetValid?Number(j.targetAz).toFixed(1):'---';
+elt.textContent=j.targetValid?Number(j.targetEl).toFixed(1):'---';
+calaz.textContent=Number(j.az).toFixed(1);calel.textContent=Number(j.el).toFixed(1);
+const kr=!!j.krSouthStop;
+window._kr=kr;
+const azmx=j.azMode===36?360:450;
+const rangeName=kr?'KR-5400A':'P'+j.azMode;
+azbar.style.width=pct(kr?j.azTravel:j.az,azmx);
+azminlabel.textContent=kr?'−180° (Ю)':'0°';
+azmaxlabel.textContent=kr?'+180° (Ю)':azmx+'°';
+taz.max=azmx;tazlbl.textContent='AZ 0..'+azmx+'°'+(kr?' (геогр.)':'');elbar.style.width=pct(j.el,180);
+rotTitle.textContent=kr?'KENPRO KR-5400A / ESP32-S3':'YAESU G-5500 / ESP32-S3';
+rotYaesu.classList.toggle('good',!kr);rotKr.classList.toggle('good',kr);
+northRange.classList.toggle('hide',kr);krhelp.classList.toggle('hide',!kr);
+krmechanical.classList.toggle('hide',!kr);
+krmechanical.textContent='Механика: '+(j.azReady?Number(j.azMechanical).toFixed(1)+'°':'---')+' · '+(j.azReady?'AZ OK':'AZ заблокирован');
+if(kr&&!j.azReady){az.textContent='---';azt.textContent='---';calaz.textContent='---';}
+cal2help.textContent=kr?'AZ: O = левый южный упор (−180°), F = правый южный упор (+180°). EL без изменений.':'AZ: O = 0°, F = конец выбранного диапазона. EL: O2 = 0°, F2 = 180°.';
+b2_azo.textContent=kr?'O · Ю левый':'O · AZ 0°';
+b2_azf.textContent=kr?'F · Ю правый':'F · AZ FULL';
+az2lab0.textContent=kr?'Ю −180°':'AZ 0';az2labf.textContent=kr?'Ю +180°':'AZ FULL';
+const ids=[0,90,180,270,360],labels=['Ю −180°','З 270°','С 0°','В 90°','Ю +180°'];
+ids.forEach((v,i)=>{const label=kr?labels[i]:v+'°';document.getElementById('b_az'+v).textContent=label;document.getElementById('azlab'+v).textContent=label;});
+motion.textContent=j.motion;
+window._azMode=Number(j.azMode)||45;
+const selok=!!j.selectedCalOk&&(!kr||j.azReady);
+caltxt.textContent=(j.calMode==='multi'?'MULTI-POINT':'GS-232 2-POINT')+' · '+rangeName+(selok?' OK':' NOT CALIBRATED')+(kr&&!j.azReady?' · AZ STOP':'');
+caldot.className='dot '+(selok?'on':'');
+calmode.textContent=j.calMode==='multi'?'MULTI-POINT':'GS-232 2-POINT';
+mode2.classList.toggle('good',j.calMode==='2');modem.classList.toggle('good',j.calMode==='multi');
+azm36.classList.toggle('good',j.azMode===36);azm45.classList.toggle('good',j.azMode===45);
+azrange.textContent=rangeName+' · '+(j.azMode===36?'360°':'450°');
+resetazrange.textContent=rangeName;
+panel2.classList.toggle('hide',j.calMode!=='2');panelm.classList.toggle('hide',j.calMode!=='multi');
+b_az450.classList.toggle('hide',j.azMode===36);azv450.classList.toggle('hide',j.azMode===36);
+az2p0.textContent=j.az2p0;az2pf.textContent=j.az2pf;el2p0.textContent=j.el2p0;el2pf.textContent=j.el2pf;
+markCalBtn('b2_azo',j.az2p0>=0);markCalBtn('b2_azf',j.az2pf>=0);
+markCalBtn('b2_elo',j.el2p0>=0);markCalBtn('b2_elf',j.el2pf>=0);
+azp0.textContent=j.azp0;azp90.textContent=j.azp90;azp180.textContent=j.azp180;azp270.textContent=j.azp270;azp360.textContent=j.azp360;azp450.textContent=j.azp450;
+elp0.textContent=j.elp0;elp45.textContent=j.elp45;elp90.textContent=j.elp90;elp135.textContent=j.elp135;elp180.textContent=j.elp180;
+markCalBtn('b_az0',j.azp0>=0);markCalBtn('b_az90',j.azp90>=0);markCalBtn('b_az180',j.azp180>=0);
+markCalBtn('b_az270',j.azp270>=0);markCalBtn('b_az360',j.azp360>=0);markCalBtn('b_az450',j.azMode===45&&j.azp450>=0);
+markCalBtn('b_el0',j.elp0>=0);markCalBtn('b_el45',j.elp45>=0);markCalBtn('b_el90',j.elp90>=0);
+markCalBtn('b_el135',j.elp135>=0);markCalBtn('b_el180',j.elp180>=0);
+ip.textContent=j.ip;mode.textContent=j.wifiMode;
+rssi.textContent=(j.rssi===null?'-':j.rssi+' dBm');
+sig.textContent=j.signal||'-';
+btstate.textContent=j.btConnected?'CONNECTED':'DISCONNECTED';
+btstate.style.color=j.btConnected?'#24d18d':'#e5a94f';
+if(document.activeElement!==ssid && !ssid.dataset.dirty) ssid.value=j.ssid||'';
+}catch(e){}}
+let rrange='hour';
+function drawRssi(j){
+ const c=document.getElementById('rchart'),x=c.getContext('2d'),w=c.width,h=c.height;
+ x.clearRect(0,0,w,h);x.fillStyle='#071018';x.fillRect(0,0,w,h);x.strokeStyle='#294153';x.lineWidth=1;x.font='12px Arial';x.fillStyle='#96a9b7';
+ const top=15,bottom=h-28,left=46,right=w-12;
+ for(let db=-30;db>=-100;db-=10){let y=top+(-30-db)/70*(bottom-top);x.beginPath();x.moveTo(left,y);x.lineTo(right,y);x.stroke();x.fillText(db+' dBm',3,y+4);}
+ let a=j.values||[],n=a.length;x.strokeStyle='#24d18d';x.lineWidth=2;x.beginPath();let pen=false;
+ for(let i=0;i<n;i++){let v=a[i];if(v===null){pen=false;continue}let px=left+(n<=1?0:i/(n-1))*(right-left);let py=top+(-30-Math.max(-100,Math.min(-30,v)))/70*(bottom-top);if(!pen){x.moveTo(px,py);pen=true}else x.lineTo(px,py);}x.stroke();
+ x.fillStyle='#96a9b7';x.fillText('oldest',left,bottom+18);x.fillText('now',right-24,bottom+18);
+ rmin.textContent=j.min===null?'-':j.min+' dBm';rmax.textContent=j.max===null?'-':j.max+' dBm';ravg.textContent=j.avg===null?'-':j.avg+' dBm';rcount.textContent=j.count||0;
+}
+async function loadRssi(){try{let j=await (await fetch('/api/rssi?range='+rrange,{cache:'no-store'})).json();drawRssi(j)}catch(e){}}
+document.querySelectorAll('.rbtn').forEach(b=>b.addEventListener('click',()=>{rrange=b.dataset.r;document.querySelectorAll('.rbtn').forEach(q=>q.classList.remove('active'));b.classList.add('active');loadRssi();}));
+setInterval(loadRssi,30000);loadRssi();
+setInterval(upd,500);upd();
+
+ssid.addEventListener('input',function(){ssid.dataset.dirty='1';});
+
+document.querySelectorAll('.btn').forEach(function(b){
+  b.addEventListener('contextmenu',function(e){e.preventDefault();});
+  b.addEventListener('dragstart',function(e){e.preventDefault();});
+  b.addEventListener('selectstart',function(e){e.preventDefault();});
+});
+
+document.querySelectorAll('.movebtn').forEach(function(b){
+  let active=false;
+
+  b.addEventListener('touchstart',function(e){
+    e.preventDefault();
+  },{passive:false});
+
+  b.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    active=true;
+    try{ b.setPointerCapture(e.pointerId); }catch(x){}
+    mv(b.dataset.dir);
+  });
+
+  function release(e){
+    if(e) e.preventDefault();
+    if(active){
+      active=false;
+      stopAxis(b.dataset.dir);
+    }
+  }
+
+  b.addEventListener('pointerup',release);
+  b.addEventListener('pointercancel',release);
+  b.addEventListener('lostpointercapture',release);
+  b.addEventListener('contextmenu',function(e){e.preventDefault();});
+});
+</script></body></html>

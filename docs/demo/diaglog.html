@@ -1,0 +1,127 @@
+
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G5500 Diagnostic Console v1.6.27</title>
+<style>
+:root{--bg:#071018;--border:#294153;--text:#d8f7df;--muted:#91a5b2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+.wrap{max-width:1200px;margin:auto;padding:14px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+h2{margin:0 14px 0 0;font-size:21px}
+button,a.btn{border:1px solid var(--border);background:#173044;color:white;border-radius:9px;padding:9px 13px;font-weight:700;text-decoration:none;cursor:pointer}
+button.good{background:#126b50}
+button.danger{background:#a93d3d}
+label{color:var(--muted);font-size:14px;display:flex;gap:7px;align-items:center}
+#state{color:var(--muted);margin-left:auto;font-size:13px}
+#term{height:calc(100vh - 92px);min-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#020608;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px;font:14px/1.42 Consolas,"Courier New",monospace}
+@media(max-width:700px){#state{width:100%;margin-left:0}#term{height:calc(100vh - 140px);font-size:12px}}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px;padding:8px;background:#0b1720;border:1px solid #294153;border-radius:12px;position:sticky;top:0;z-index:20}.nav a{display:inline-block;padding:9px 12px;border-radius:9px;background:#173044;color:#fff;text-decoration:none;font-weight:700;font-size:14px}.nav a.active{background:#167a5c}.nav a:hover{background:#235b78}\n</style><script>
+(() => {
+const j={"az": 350.0, "el": 38.2, "targetAz": 10, "targetEl": 42, "targetValid": true, "targetAgeMs": 1000, "calibrated": true, "selectedCalOk": true, "azMode": 36, "krSouthStop": true, "azMechanical": -10, "azTravel": 170, "targetAzMechanical": 10, "azReady": true, "azLinear": true, "azLinear36": true, "azLinear45": true, "elLinear": true, "azMulti": true, "azMulti36": true, "azMulti45": true, "elMulti": true, "calMode": "2", "az2p0": 204, "az2pf": 2870, "el2p0": 165, "el2pf": 2810, "motion": "RIGHT", "azp0": 204, "azp90": 870, "azp180": 1535, "azp270": 2200, "azp360": 2870, "azp450": -1, "elp0": 165, "elp45": 823, "elp90": 1487, "elp135": 2148, "elp180": 2810, "ip": "192.168.1.100", "wifiMode": "AP + STA", "ssid": "DEMO-WIFI", "rssi": -54, "signal": "Excellent", "btConnected": true}, rs=[-52, -54, -55, -53, -50, -52, -53, -51, -49, -51, -52, -50, -48, -51, -52, -49, -48, -51, -52, -50, -49, -52, -53, -51, -51, -54, -54, -52, -53, -56, -56, -54, -54, -58, -57, -55, -56, -59, -58, -56, -57, -60, -59, -56, -57, -60, -58, -56, -57, -59, -57, -54, -56, -58, -55, -53, -54, -56, -53, -51, -53, -54, -51, -49, -52, -53, -50, -48, -51, -52, -49, -48, -51, -52, -49, -49, -52, -53, -50, -50, -53, -54, -51, -52, -55, -55, -53, -54, -57, -57, -55, -56, -60, -60, -59, -61, -66, -66, -65, -68, -72, -70, -67, -68, -69, -65, -61, -61, -61, -58, -55, -56, -57, -54, -52, -54, -55, -52, -50, -52];
+try{const demo=JSON.parse(sessionStorage.getItem('g5500demo')||'null'); if(demo) Object.assign(j,demo);}catch(e){}
+function result(v){return Promise.resolve(new Response(typeof v==='string'?v:JSON.stringify(v),{status:200,headers:{'Content-Type':typeof v==='string'?'text/plain':'application/json'}}));}
+let n=0;
+window.fetch = async (url, options) => {
+ let u=new URL(String(url),'http://demo.invalid'), p=u.pathname, q=u.searchParams;
+ if(p==='/api/status') return result(j);
+ if(p==='/api/rssi') return result({values:rs,min:Math.min(...rs),max:Math.max(...rs),avg:Math.round(rs.reduce((a,b)=>a+b)/rs.length),count:rs.length});
+ if(p==='/api/adcdiag'){const x=150+(n++%75)*50, y=180+((n+20)%72)*50;return result({azRaw:x,azMv:Math.round(x*3100/4095+65*Math.sin(x/1100)),elRaw:y,elMv:Math.round(y*3100/4095-55*Math.sin(y/1000))});}
+ if(p==='/api/resetreason')return result({reason:'POWERON',code:1});
+ if(p==='/api/resethistory')return result({entries:[{epoch:1798189200,reason:'POWERON',code:1},{epoch:0,reason:'POWERON',code:1}]});
+ if(p==='/api/diaglog')return result('[DEMO] G5500 Controller v1.6.27 / UA1CFM\n[DEMO] GS-232: C2\n[DEMO] Hamlib: p\n[DEMO] STOP');
+ if(p==='/api/rotator'){j.krSouthStop=q.get('m')==='kr';j.azMode=j.krSouthStop?36:45;j.az=j.krSouthStop?350:407.5;j.azTravel=j.krSouthStop?170:407.5;}
+ if(p==='/api/calmode'){j.calMode=q.get('m')||'2';}
+ if(p==='/api/azmode'&&!j.krSouthStop){j.azMode=Number(q.get('m'))||45;}
+ if(p==='/api/target'){j.targetAz=Number(q.get('az'));j.targetEl=Number(q.get('el'));j.targetValid=true;j.motion='RIGHT';}
+ if(p==='/api/move'){j.motion=({S:'STOP',A:'STOP',E:'STOP',R:'RIGHT',L:'LEFT',U:'UP',D:'DOWN'})[q.get('d')]||'STOP';}
+ try{sessionStorage.setItem('g5500demo',JSON.stringify(j))}catch(e){}
+ return result('OK');
+};
+})();
+</script></head><body><div style="background:#81541d;color:white;text-align:center;padding:9px;font: bold 14px Arial">DEMO · демонстрационные данные · не подключено к контроллеру</div><div class="wrap">
+<div class="top">
+<h2>G5500 Web Diagnostic Console</h2>
+<a class="btn" href="index.html">УПРАВЛЕНИЕ</a>
+<a class="btn" href="adc.html">ADC TEST</a>
+<a class="btn" href="resetdiag.html">RESET DIAG</a>
+<a class="btn" href="diaglog.html" style="background:#167a5c">DIAG CONSOLE</a>
+<button class="good" onclick="refreshNow()">Refresh</button>
+<button class="danger" onclick="clearLog()">Clear RAM log</button>
+<label><input id="auto" type="checkbox" checked> Auto scroll</label>
+<label><input id="pause" type="checkbox"> Pause</label>
+<span id="state">connecting...</span>
+</div>
+<pre id="term">Loading...</pre>
+</div>
+<script>
+let last='';
+let prevRawLines=[];
+let stampedLines=[];
+
+function pcStamp(){
+  const d=new Date();
+  const p=n=>String(n).padStart(2,'0');
+  const ms=String(d.getMilliseconds()).padStart(3,'0');
+  return '['+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'.'+ms+']';
+}
+
+function stampSnapshot(raw){
+  if(!raw)return '';
+
+  let lines=raw.replace(/\r/g,'').split('\n');
+  if(lines.length && lines[lines.length-1]==='')lines.pop();
+
+  // Preserve time labels for lines still present after the ESP32 RAM ring-buffer shifts.
+  let overlap=0;
+  const max=Math.min(prevRawLines.length,lines.length);
+  for(let k=max;k>=0;k--){
+    let ok=true;
+    for(let i=0;i<k;i++){
+      if(prevRawLines[prevRawLines.length-k+i]!==lines[i]){ok=false;break;}
+    }
+    if(ok){overlap=k;break;}
+  }
+
+  const nextStamped=[];
+  for(let i=0;i<overlap;i++){
+    nextStamped.push(stampedLines[stampedLines.length-overlap+i]);
+  }
+  for(let i=overlap;i<lines.length;i++){
+    nextStamped.push(pcStamp()+' | '+lines[i]);
+  }
+
+  prevRawLines=lines;
+  stampedLines=nextStamped;
+  return nextStamped.join('\n');
+}
+
+async function loadLog(){
+  if(pause.checked)return;
+  try{
+    const r=await fetch('/api/diaglog',{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const t=await r.text();
+    if(t!==last){
+      const nearBottom=(term.scrollHeight-term.scrollTop-term.clientHeight)<80;
+      term.textContent=t ? stampSnapshot(t) : '(RAM diagnostic log is empty)';
+      if(auto.checked && nearBottom)term.scrollTop=term.scrollHeight;
+      last=t;
+    }
+    state.textContent='LIVE • PC '+new Date().toLocaleTimeString();
+  }catch(e){
+    state.textContent='ERROR: '+e.message;
+  }
+}
+async function refreshNow(){await loadLog();if(auto.checked)term.scrollTop=term.scrollHeight}
+async function clearLog(){
+  if(!confirm('Очистить только диагностический RAM-буфер?'))return;
+  await fetch('/api/diaglog/clear',{cache:'no-store'});
+  last='';
+  prevRawLines=[];
+  stampedLines=[];
+  await loadLog();
+}
+setInterval(loadLog,500);
+loadLog();
+</script></body></html>

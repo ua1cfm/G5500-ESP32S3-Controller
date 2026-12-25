@@ -1,0 +1,129 @@
+
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G5500 ADC TEST v1.6.27</title>
+<style>
+:root{--bg:#081018;--p:#111d28;--t:#f4f7fa;--m:#96a9b7;--a:#24d18d;--b:#2b4557;--az:#33b8ff;--el:#ffb347}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#081018,#0b1721);color:var(--t);font-family:Arial,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:16px}.card{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:16px;margin-top:14px}
+h1{margin:.25em 0}.muted{color:var(--m)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv div{background:#0b1720;padding:10px;border-radius:9px}
+.val{font-size:25px;font-weight:700}.az{color:var(--az)}.el{color:var(--el)}
+.btn{border:0;border-radius:12px;min-height:42px;padding:8px 14px;background:#235b78;color:white;font-size:15px;font-weight:700;cursor:pointer}
+.good{background:#167a5c}.warn{background:#81541d}
+canvas{width:100%;height:360px;background:#071018;border-radius:10px;margin-top:10px}
+a{color:#24d18d;text-decoration:none;font-weight:700}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px;padding:8px;background:#0b1720;border:1px solid #294153;border-radius:12px;position:sticky;top:0;z-index:20}.nav a{display:inline-block;padding:9px 12px;border-radius:9px;background:#173044;color:#fff;text-decoration:none;font-weight:700;font-size:14px}.nav a.active{background:#167a5c}.nav a:hover{background:#235b78}\n</style><script>
+(() => {
+const j={"az": 350.0, "el": 38.2, "targetAz": 10, "targetEl": 42, "targetValid": true, "targetAgeMs": 1000, "calibrated": true, "selectedCalOk": true, "azMode": 36, "krSouthStop": true, "azMechanical": -10, "azTravel": 170, "targetAzMechanical": 10, "azReady": true, "azLinear": true, "azLinear36": true, "azLinear45": true, "elLinear": true, "azMulti": true, "azMulti36": true, "azMulti45": true, "elMulti": true, "calMode": "2", "az2p0": 204, "az2pf": 2870, "el2p0": 165, "el2pf": 2810, "motion": "RIGHT", "azp0": 204, "azp90": 870, "azp180": 1535, "azp270": 2200, "azp360": 2870, "azp450": -1, "elp0": 165, "elp45": 823, "elp90": 1487, "elp135": 2148, "elp180": 2810, "ip": "192.168.1.100", "wifiMode": "AP + STA", "ssid": "DEMO-WIFI", "rssi": -54, "signal": "Excellent", "btConnected": true}, rs=[-52, -54, -55, -53, -50, -52, -53, -51, -49, -51, -52, -50, -48, -51, -52, -49, -48, -51, -52, -50, -49, -52, -53, -51, -51, -54, -54, -52, -53, -56, -56, -54, -54, -58, -57, -55, -56, -59, -58, -56, -57, -60, -59, -56, -57, -60, -58, -56, -57, -59, -57, -54, -56, -58, -55, -53, -54, -56, -53, -51, -53, -54, -51, -49, -52, -53, -50, -48, -51, -52, -49, -48, -51, -52, -49, -49, -52, -53, -50, -50, -53, -54, -51, -52, -55, -55, -53, -54, -57, -57, -55, -56, -60, -60, -59, -61, -66, -66, -65, -68, -72, -70, -67, -68, -69, -65, -61, -61, -61, -58, -55, -56, -57, -54, -52, -54, -55, -52, -50, -52];
+try{const demo=JSON.parse(sessionStorage.getItem('g5500demo')||'null'); if(demo) Object.assign(j,demo);}catch(e){}
+function result(v){return Promise.resolve(new Response(typeof v==='string'?v:JSON.stringify(v),{status:200,headers:{'Content-Type':typeof v==='string'?'text/plain':'application/json'}}));}
+let n=0;
+window.fetch = async (url, options) => {
+ let u=new URL(String(url),'http://demo.invalid'), p=u.pathname, q=u.searchParams;
+ if(p==='/api/status') return result(j);
+ if(p==='/api/rssi') return result({values:rs,min:Math.min(...rs),max:Math.max(...rs),avg:Math.round(rs.reduce((a,b)=>a+b)/rs.length),count:rs.length});
+ if(p==='/api/adcdiag'){const x=150+(n++%75)*50, y=180+((n+20)%72)*50;return result({azRaw:x,azMv:Math.round(x*3100/4095+65*Math.sin(x/1100)),elRaw:y,elMv:Math.round(y*3100/4095-55*Math.sin(y/1000))});}
+ if(p==='/api/resetreason')return result({reason:'POWERON',code:1});
+ if(p==='/api/resethistory')return result({entries:[{epoch:1798189200,reason:'POWERON',code:1},{epoch:0,reason:'POWERON',code:1}]});
+ if(p==='/api/diaglog')return result('[DEMO] G5500 Controller v1.6.27 / UA1CFM\n[DEMO] GS-232: C2\n[DEMO] Hamlib: p\n[DEMO] STOP');
+ if(p==='/api/rotator'){j.krSouthStop=q.get('m')==='kr';j.azMode=j.krSouthStop?36:45;j.az=j.krSouthStop?350:407.5;j.azTravel=j.krSouthStop?170:407.5;}
+ if(p==='/api/calmode'){j.calMode=q.get('m')||'2';}
+ if(p==='/api/azmode'&&!j.krSouthStop){j.azMode=Number(q.get('m'))||45;}
+ if(p==='/api/target'){j.targetAz=Number(q.get('az'));j.targetEl=Number(q.get('el'));j.targetValid=true;j.motion='RIGHT';}
+ if(p==='/api/move'){j.motion=({S:'STOP',A:'STOP',E:'STOP',R:'RIGHT',L:'LEFT',U:'UP',D:'DOWN'})[q.get('d')]||'STOP';}
+ try{sessionStorage.setItem('g5500demo',JSON.stringify(j))}catch(e){}
+ return result('OK');
+};
+})();
+</script></head><body><div style="background:#81541d;color:white;text-align:center;padding:9px;font: bold 14px Arial">DEMO · демонстрационные данные · не подключено к контроллеру</div><div class="wrap">
+<div class="muted" style="font-size:13px">G5500 Controller v1.6.27 &copy; UA1CFM</div>
+<h1>ADC TEST — ESP32-S3</h1>
+<nav class="nav"><a href="index.html">УПРАВЛЕНИЕ</a><a class="active" href="adc.html">ADC TEST</a><a href="resetdiag.html">RESET DIAG</a><a href="diaglog.html">DIAG CONSOLE</a></nav>
+
+<div class="card">
+<div><b>Назначение:</b> диагностический замер ADC. Он не меняет калибровку AZ/EL и не управляет реле.</div>
+<div class="muted" style="margin-top:7px">RAW — обычный 12-битный analogRead(). CAL mV — калиброванное значение analogReadMilliVolts(). LINEAR mV — условная идеальная прямая 0…3100 mV для ADC_11db. Δ показывает отличие заводской калиброванной шкалы от этой прямой, а не абсолютную погрешность без внешнего эталонного вольтметра.</div>
+<div style="margin-top:10px"><button id="collectBtn" class="btn good" onclick="toggleCollect()">AUTO COLLECT: ON</button> <button class="btn warn" onclick="clearData()">CLEAR GRAPH</button></div>
+</div>
+
+<div class="grid">
+<div class="card"><div class="az"><b>AZ — GPIO4</b></div><div class="kv" style="margin-top:10px">
+<div>RAW ADC<br><span id="azraw" class="val az">-</span></div>
+<div>CAL mV<br><span id="azmv" class="val az">-</span></div>
+<div>LINEAR mV<br><span id="azlin" class="val">-</span></div>
+<div>Δ mV<br><span id="azdmv" class="val">-</span></div>
+<div>Δ %<br><span id="azpct" class="val">-</span></div>
+<div>Samples<br><span id="azn" class="val">0</span></div>
+</div></div>
+<div class="card"><div class="el"><b>EL — GPIO5</b></div><div class="kv" style="margin-top:10px">
+<div>RAW ADC<br><span id="elraw" class="val el">-</span></div>
+<div>CAL mV<br><span id="elmv" class="val el">-</span></div>
+<div>LINEAR mV<br><span id="ellin" class="val">-</span></div>
+<div>Δ mV<br><span id="eldmv" class="val">-</span></div>
+<div>Δ %<br><span id="elpct" class="val">-</span></div>
+<div>Samples<br><span id="eln" class="val">0</span></div>
+</div></div>
+</div>
+
+<div class="card">
+<div><b>График RAW ADC → напряжение</b></div>
+<div class="muted">Синяя линия/точки — AZ, оранжевая — EL, серая — условная линейная шкала 0…3100 mV. Для заполнения всей кривой медленно проведите соответствующую ось по диапазону вручную; страница автоматически набирает точки.</div>
+<canvas id="chart" width="920" height="360"></canvas>
+</div>
+</div>
+<script>
+let collect=true, azPts=[], elPts=[], MAXPTS=900;
+function toggleCollect(){collect=!collect;collectBtn.textContent='AUTO COLLECT: '+(collect?'ON':'OFF');collectBtn.className='btn '+(collect?'good':'warn')}
+function clearData(){azPts=[];elPts=[];draw();azn.textContent='0';eln.textContent='0'}
+function addPoint(a,raw,mv){
+  if(!collect)return;
+  let p={x:Number(raw),y:Number(mv)};
+  if(a.length){
+    let q=a[a.length-1];
+    if(Math.abs(q.x-p.x)<2 && Math.abs(q.y-p.y)<2)return;
+  }
+  a.push(p);
+  if(a.length>MAXPTS)a.shift();
+}
+function fmt(v,n=0){return Number(v).toFixed(n)}
+function updateAxis(prefix,raw,mv,arr){
+  let lin=raw*3100/4095, d=mv-lin, pct=lin>50?100*d/lin:0;
+  document.getElementById(prefix+'raw').textContent=raw;
+  document.getElementById(prefix+'mv').textContent=mv;
+  document.getElementById(prefix+'lin').textContent=fmt(lin,1);
+  document.getElementById(prefix+'dmv').textContent=(d>=0?'+':'')+fmt(d,1);
+  document.getElementById(prefix+'pct').textContent=(pct>=0?'+':'')+fmt(pct,2)+'%';
+  document.getElementById(prefix+'n').textContent=arr.length;
+}
+function draw(){
+  const c=chart,x=c.getContext('2d'),w=c.width,h=c.height,left=58,right=w-18,top=18,bottom=h-38;
+  x.clearRect(0,0,w,h);x.fillStyle='#071018';x.fillRect(0,0,w,h);
+  x.strokeStyle='#294153';x.fillStyle='#96a9b7';x.font='12px Arial';x.lineWidth=1;
+  for(let r=0;r<=4095;r+=512){let px=left+r/4095*(right-left);x.beginPath();x.moveTo(px,top);x.lineTo(px,bottom);x.stroke();if(r<4095)x.fillText(r,px-12,bottom+18)}
+  for(let mv=0;mv<=3100;mv+=500){let py=bottom-mv/3100*(bottom-top);x.beginPath();x.moveTo(left,py);x.lineTo(right,py);x.stroke();x.fillText(mv+'mV',3,py+4)}
+  x.fillText('4095',right-28,bottom+18);
+  // Linear reference
+  x.strokeStyle='#788a96';x.setLineDash([6,6]);x.beginPath();x.moveTo(left,bottom);x.lineTo(right,top);x.stroke();x.setLineDash([]);
+  function series(a,color){
+    if(!a.length)return;
+    let s=a.slice().sort((p,q)=>p.x-q.x);
+    x.strokeStyle=color;x.fillStyle=color;x.lineWidth=2;x.beginPath();
+    s.forEach((p,i)=>{let px=left+p.x/4095*(right-left),py=bottom-Math.max(0,Math.min(3100,p.y))/3100*(bottom-top);if(i)x.lineTo(px,py);else x.moveTo(px,py)});
+    x.stroke();
+    for(let i=0;i<s.length;i+=Math.max(1,Math.floor(s.length/180))){let p=s[i],px=left+p.x/4095*(right-left),py=bottom-Math.max(0,Math.min(3100,p.y))/3100*(bottom-top);x.fillRect(px-1.5,py-1.5,3,3)}
+  }
+  series(azPts,'#33b8ff');series(elPts,'#ffb347');
+  x.fillStyle='#33b8ff';x.fillText('AZ',right-95,top+14);x.fillStyle='#ffb347';x.fillText('EL',right-60,top+14);x.fillStyle='#96a9b7';x.fillText('RAW ADC',right-80,bottom+32);
+}
+async function upd(){
+  try{
+    let j=await (await fetch('/api/adcdiag',{cache:'no-store'})).json();
+    addPoint(azPts,j.azRaw,j.azMv); addPoint(elPts,j.elRaw,j.elMv);
+    updateAxis('az',j.azRaw,j.azMv,azPts); updateAxis('el',j.elRaw,j.elMv,elPts);
+    draw();
+  }catch(e){}
+}
+setInterval(upd,350);upd();draw();
+</script></body></html>
